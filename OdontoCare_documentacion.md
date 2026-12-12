@@ -89,11 +89,7 @@ curl http://localhost:5002/health
 
 Una vez levantados los contenedores, ejecuta el cliente externo para cargar los usuarios, doctores, pacientes, clínicas y citas iniciales desde `data/datos.csv`:
 
-```bash
-python odontocare/cliente/carga_inicial.py
-```
-
-*(Si tienes configurado el servicio efímero `carga_inicial` en `docker-compose.yml`, esta carga se ejecuta automáticamente al levantar los contenedores; puedes ver su salida con `docker logs -f odontocare_carga_inicial`.)*
+La `carga_inicial` se realiza en `docker-compose.yml` y se ejecuta automáticamente al levantar los contenedores. Puedes ver su salida con `docker logs -f odontocare_carga_inicial`.)*
 
 ### Ver logs en tiempo real
 
