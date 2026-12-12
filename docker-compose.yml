@@ -1,0 +1,65 @@
+services:
+  users_service:
+    build:
+      context: ./odontocare/users_service
+    container_name: odontocare_users
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - JWT_SECRET_KEY=odontocare-jwt-secret-key
+      - DATABASE_URL=sqlite:////data/users_service.db
+      - INITIAL_ADMIN_USER=admin_clinica
+      - INITIAL_ADMIN_PASS=Admin1234!
+      - INITIAL_ADMIN_NOMBRE=Administrador
+      - INITIAL_ADMIN_APELLIDO=Principal
+    volumes:
+      - users_db_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  citas_service:
+    build:
+      context: ./odontocare/citas_service
+    container_name: odontocare_citas
+    ports:
+      - "5002:5002"
+    environment:
+      - PORT=5002
+      - JWT_SECRET_KEY=odontocare-jwt-secret-key
+      - DATABASE_URL=sqlite:////data/citas_service.db
+      - USERS_SERVICE_URL=http://users_service:5001
+    volumes:
+      - citas_db_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5002/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      users_service:
+        condition: service_healthy
+
+  carga_inicial:
+    build:
+      context: ./odontocare/cliente
+    container_name: odontocare_carga_inicial
+    environment:
+      - USERS_SERVICE_URL=http://users_service:5001
+      - CITAS_SERVICE_URL=http://citas_service:5002
+      - CSV_PATH=/app/data/datos.csv
+    volumes:
+      - ./data/datos.csv:/app/data/datos.csv:ro
+    depends_on:
+      users_service:
+        condition: service_healthy
+      citas_service:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  users_db_data:
+  citas_db_data:

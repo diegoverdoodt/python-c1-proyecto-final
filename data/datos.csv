@@ -1,0 +1,39 @@
+tipo,username,password,rol,nombre,apellido,telefono,especialidad,direccion,estado
+usuario,admin_clinica,Admin1234!,admin,Administrador,Principal,,,,ACTIVO
+usuario,sec_elena,SecPass123!,secretaria,Elena,Morales,,,,ACTIVO
+usuario,sec_jorge,SecPass123!,secretaria,Jorge,Vidal,,,,ACTIVO
+doctor,dr_garcia,DocPass123!,medico,Laura,Garcia,,Ortodoncia,,ACTIVO
+doctor,dr_ruiz,DocPass123!,medico,Marcos,Ruiz,,Endodoncia,,ACTIVO
+doctor,dr_mendez,DocPass123!,medico,Sofia,Mendez,,Periodoncia,,ACTIVO
+doctor,dr_navarro,DocPass123!,medico,David,Navarro,,Implantologia,,ACTIVO
+doctor,dr_santos,DocPass123!,medico,Paula,Santos,,Odontopediatria,,ACTIVO
+doctor,dr_ortega,DocPass123!,medico,Javier,Ortega,,Cirugia Oral,,ACTIVO
+doctor,dr_delgado,DocPass123!,medico,Carmen,Delgado,,Estetica Dental,,ACTIVO
+doctor,dr_castro,DocPass123!,medico,Andres,Castro,,Protesis Dental,,ACTIVO
+doctor,dr_ibanez,DocPass123!,medico,Lucia,Ibanez,,Ortodoncia,,INACTIVO
+doctor,dr_romero,DocPass123!,medico,Hugo,Romero,,Endodoncia,,INACTIVO
+paciente,pac_lopez,PacPass123!,paciente,Carlos,Lopez,600112233,,,ACTIVO
+paciente,pac_torres,PacPass123!,paciente,Ana,Torres,611223344,,,ACTIVO
+paciente,pac_martinez,PacPass123!,paciente,Luis,Martinez,622334455,,,ACTIVO
+paciente,pac_sanchez,PacPass123!,paciente,Marta,Sanchez,633445566,,,ACTIVO
+paciente,pac_perez,PacPass123!,paciente,Diego,Perez,644556677,,,ACTIVO
+paciente,pac_gomez,PacPass123!,paciente,Clara,Gomez,655667788,,,ACTIVO
+paciente,pac_fernandez,PacPass123!,paciente,Raul,Fernandez,666778899,,,ACTIVO
+paciente,pac_jimenez,PacPass123!,paciente,Nuria,Jimenez,677889900,,,ACTIVO
+paciente,pac_moreno,PacPass123!,paciente,Sergio,Moreno,688990011,,,ACTIVO
+paciente,pac_alvarez,PacPass123!,paciente,Irene,Alvarez,699001122,,,ACTIVO
+paciente,pac_munoz,PacPass123!,paciente,Alvaro,Munoz,601234567,,,ACTIVO
+paciente,pac_alonso,PacPass123!,paciente,Beatriz,Alonso,602345678,,,ACTIVO
+paciente,pac_gutierrez,PacPass123!,paciente,Ruben,Gutierrez,603456789,,,ACTIVO
+paciente,pac_dominguez,PacPass123!,paciente,Patricia,Dominguez,604567890,,,ACTIVO
+paciente,pac_vazquez,PacPass123!,paciente,Adrian,Vazquez,605678901,,,ACTIVO
+paciente,pac_ramos,PacPass123!,paciente,Silvia,Ramos,606789012,,,ACTIVO
+paciente,pac_gil,PacPass123!,paciente,Oscar,Gil,607890123,,,ACTIVO
+paciente,pac_serrano,PacPass123!,paciente,Raquel,Serrano,608901234,,,INACTIVO
+paciente,pac_blanco,PacPass123!,paciente,Victor,Blanco,609012345,,,INACTIVO
+paciente,pac_molina,PacPass123!,paciente,Teresa,Molina,610123456,,,INACTIVO
+centro,,,,Clinica Norte,,932001122,,Av. Diagonal 123,ACTIVO
+centro,,,,Clinica Sur,,915550101,,Calle Mayor 45,ACTIVO
+centro,,,,Clinica Centro,,914203040,,Gran Via 88,ACTIVO
+centro,,,,Clinica Este,,913809090,,Paseo de la Castellana 210,ACTIVO
+centro,,,,Clinica Oeste,,915407080,,Calle Princesa 62,ACTIVO
