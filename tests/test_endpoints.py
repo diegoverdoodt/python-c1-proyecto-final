@@ -1,78 +1,119 @@
+from datetime import datetime, timedelta
+from uuid import uuid4
+
 import requests
 
 BASE_USERS = "http://localhost:5001"
 BASE_CITAS = "http://localhost:5002"
 
 
-def run_demo_tests():
-    """Ejecuta una demostración manual del flujo principal de la API."""
-    # 1. Login -> POST http://localhost:5001/auth/login
-    login_body = {"username": "admin_clinica", "password": "Admin1234!"}
-    r_login = requests.post(f"{BASE_USERS}/auth/login", json=login_body)
-    print("POST /auth/login | body:", login_body, "| status:", r_login.status_code)
-    token = r_login.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
+def test_endpoints():
+    """Comprueba el flujo integrado de creación, consulta y cancelación de una cita."""
+    suffix = uuid4().hex[:8]
+    login_response = requests.post(
+        f"{BASE_USERS}/auth/login",
+        json={"username": "admin_clinica", "password": "Admin1234!"},
+        timeout=5,
+    )
+    assert login_response.status_code == 200, login_response.text
+    headers = {"Authorization": f"Bearer {login_response.json()['access_token']}"}
 
-    # 2. Crear centro -> POST http://localhost:5001/admin/centros
-    centro_body = {
-        "nombre": "Clinica Sur",
-        "direccion": "Calle Mayor 45",
-        "telefono": "915550101",
-    }
-    r_centro = requests.post(f"{BASE_USERS}/admin/centros", json=centro_body, headers=headers)
-    print("POST /admin/centros | body:", centro_body, "| status:", r_centro.status_code)
-    id_centro = r_centro.json()["centro"]["id_centro"]
+    center_response = requests.post(
+        f"{BASE_USERS}/admin/centros",
+        json={
+            "nombre": f"Clinica Demo {suffix}",
+            "direccion": "Calle de prueba 1",
+            "telefono": "900000001",
+        },
+        headers=headers,
+        timeout=5,
+    )
+    assert center_response.status_code == 201, center_response.text
+    center_id = center_response.json()["centro"]["id_centro"]
 
-    # 3. Crear doctor -> POST http://localhost:5001/admin/doctores
-    doctor_body = {
-        "nombre": "Marcos",
-        "apellido": "Ruiz",
-        "especialidad": "Endodoncia",
-        "estado": "ACTIVO",
-        "username": "dr_ruiz",
-        "password": "DocPass123!",
-    }
-    r_doc = requests.post(f"{BASE_USERS}/admin/doctores", json=doctor_body, headers=headers)
-    print("POST /admin/doctores | body:", doctor_body, "| status:", r_doc.status_code)
-    id_doctor = r_doc.json()["doctor"]["id_doctor"]
+    doctor_response = requests.post(
+        f"{BASE_USERS}/admin/doctores",
+        json={
+            "nombre": "Marcos",
+            "apellido": "Ruiz",
+            "especialidad": "Endodoncia",
+            "estado": "ACTIVO",
+            "username": f"doctor_demo_{suffix}",
+            "password": "DocPass123!",
+        },
+        headers=headers,
+        timeout=5,
+    )
+    assert doctor_response.status_code == 201, doctor_response.text
+    doctor_id = doctor_response.json()["doctor"]["id_doctor"]
 
-    # 4. Crear paciente -> POST http://localhost:5001/admin/pacientes
-    pac_body = {
-        "nombre": "Ana",
-        "apellido": "Torres",
-        "telefono": "611223344",
-        "estado": "ACTIVO",
-        "username": "pac_torres",
-        "password": "PacPass123!",
-    }
-    r_pac = requests.post(f"{BASE_USERS}/admin/pacientes", json=pac_body, headers=headers)
-    print("POST /admin/pacientes | body:", pac_body, "| status:", r_pac.status_code)
-    id_paciente = r_pac.json()["paciente"]["id_paciente"]
+    patient_response = requests.post(
+        f"{BASE_USERS}/admin/pacientes",
+        json={
+            "nombre": "Ana",
+            "apellido": "Torres",
+            "telefono": "611223344",
+            "estado": "ACTIVO",
+            "username": f"patient_demo_{suffix}",
+            "password": "PacPass123!",
+        },
+        headers=headers,
+        timeout=5,
+    )
+    assert patient_response.status_code == 201, patient_response.text
+    patient_id = patient_response.json()["paciente"]["id_paciente"]
 
-    # 5. Consultar analisis de usuarios -> GET http://localhost:5001/admin/usuarios/analisis
-    r_analisis = requests.get(f"{BASE_USERS}/admin/usuarios/analisis", headers=headers)
-    print("GET /admin/usuarios/analisis | status:", r_analisis.status_code, "| data:", r_analisis.json())
+    analysis_response = requests.get(
+        f"{BASE_USERS}/admin/usuarios/analisis",
+        headers=headers,
+        timeout=5,
+    )
+    assert analysis_response.status_code == 200, analysis_response.text
+    assert any(
+        user["username"] == f"doctor_demo_{suffix}"
+        for user in analysis_response.json()["usuarios"]
+    )
 
-    # 6. Agendar cita -> POST http://localhost:5002/citas
-    cita_body = {
-        "fecha": "2026-12-16T11:00:00",
-        "motivo": "Empaste dental",
-        "id_paciente": id_paciente,
-        "id_doctor": id_doctor,
-        "id_centro": id_centro,
-    }
-    r_cita = requests.post(f"{BASE_CITAS}/citas", json=cita_body, headers=headers)
-    print("POST /citas | body:", cita_body, "| status:", r_cita.status_code)
-    id_cita = r_cita.json()["cita"]["id_cita"]
+    appointment_date = (
+        datetime.now().replace(hour=11, minute=0, second=0, microsecond=0)
+        + timedelta(days=1)
+    )
+    appointment_response = requests.post(
+        f"{BASE_CITAS}/citas",
+        json={
+            "fecha": appointment_date.isoformat(),
+            "motivo": "Empaste dental",
+            "id_paciente": patient_id,
+            "id_doctor": doctor_id,
+            "id_centro": center_id,
+        },
+        headers=headers,
+        timeout=5,
+    )
+    assert appointment_response.status_code == 201, appointment_response.text
+    appointment_id = appointment_response.json()["cita"]["id_cita"]
 
-    # 7. Listar citas filtradas -> GET http://localhost:5002/citas?fecha=2026-12-16
-    r_list = requests.get(f"{BASE_CITAS}/citas", params={"fecha": "2026-12-16"}, headers=headers)
-    print("GET /citas?fecha=2026-12-16 | status:", r_list.status_code, "| data:", r_list.json())
+    list_response = requests.get(
+        f"{BASE_CITAS}/citas",
+        params={"fecha": appointment_date.strftime("%Y-%m-%d")},
+        headers=headers,
+        timeout=5,
+    )
+    assert list_response.status_code == 200, list_response.text
+    assert any(
+        appointment["id_cita"] == appointment_id
+        for appointment in list_response.json()["citas"]
+    )
 
-    # 8. Cancelar cita -> PUT http://localhost:5002/citas/<id>
-    r_cancel = requests.put(f"{BASE_CITAS}/citas/{id_cita}", headers=headers)
-    print(f"PUT /citas/{id_cita} | status:", r_cancel.status_code, "| data:", r_cancel.json())
+    cancel_response = requests.put(
+        f"{BASE_CITAS}/citas/{appointment_id}",
+        headers=headers,
+        timeout=5,
+    )
+    assert cancel_response.status_code == 200, cancel_response.text
+    assert cancel_response.json()["cita"]["estado"] == "Cancelada"
 
 
 if __name__ == "__main__":
-    run_demo_tests()
+    test_endpoints()
+    print("Prueba de integración completada correctamente.")
