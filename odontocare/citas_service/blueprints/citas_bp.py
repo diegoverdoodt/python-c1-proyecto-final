@@ -11,6 +11,7 @@ citas_bp = Blueprint("citas", __name__, url_prefix="/citas")
 
 
 def _parse_fecha(fecha_str: str):
+    """Acepta fechas ISO con o sin segundos, separadas por T o espacio."""
     if not fecha_str:
         return None
     for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
@@ -22,8 +23,9 @@ def _parse_fecha(fecha_str: str):
 
 
 @citas_bp.route("", methods=["POST"])
-@token_required(allowed_roles=["admin", "secretaria", "paciente"])
+@token_required(allowed_roles=["admin", "paciente"])
 def agendar_cita():
+    """Comprueba entidades activas y horario libre antes de registrar la cita."""
     data = request.get_json(silent=True)
     err = validate_payload(data, CITA_SCHEMA)
     if err:
@@ -95,6 +97,7 @@ def agendar_cita():
 @citas_bp.route("", methods=["GET"])
 @token_required(allowed_roles=["admin", "medico", "secretaria", "paciente"])
 def listar_citas():
+    """Lista las citas permitidas para el rol y aplica los filtros recibidos."""
     query = CitaMedica.query
     
     if g.rol == "medico":
@@ -144,9 +147,7 @@ def listar_citas():
             except ValueError:
                 return jsonify({"error": "Formato de 'fecha' invalido. Use YYYY-MM-DD"}), 400
 
-    elif g.rol == "paciente" and getattr(g, "id_paciente", None):
-        nombre_completo = f"{getattr(g, 'nombre', '')} {getattr(g, 'apellido', '')}".strip()
-        pacientes_map[g.id_paciente] = nombre_completo or getattr(g, "username", "Desconocido")
+    elif g.rol == "paciente":
         id_paciente = getattr(g, "id_paciente", None)
         if not id_paciente:
             return jsonify({"citas": [], "total": 0}), 200
@@ -189,6 +190,7 @@ def listar_citas():
 @citas_bp.route("/<int:id_cita>", methods=["PUT"])
 @token_required(allowed_roles=["admin", "secretaria"])
 def cancelar_cita(id_cita):
+    """Marca como cancelada una cita existente que aún no se haya cancelado."""
     cita = CitaMedica.query.get(id_cita)
     if not cita:
         return jsonify({"error": "Cita no encontrada"}), 404

@@ -59,6 +59,7 @@ CENTRO_SCHEMA = {
 
 
 def validate_payload(data: dict, schema: dict) -> str | None:
+    """Valida un objeto JSON según el esquema y devuelve el primer error."""
     if not isinstance(data, dict):
         return "El cuerpo de la peticion debe ser un objeto JSON"
     validator = Draft7Validator(schema)

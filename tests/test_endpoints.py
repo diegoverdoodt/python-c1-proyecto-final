@@ -5,6 +5,7 @@ BASE_CITAS = "http://localhost:5002"
 
 
 def run_demo_tests():
+    """Ejecuta una demostración manual del flujo principal de la API."""
     # 1. Login -> POST http://localhost:5001/auth/login
     login_body = {"username": "admin_clinica", "password": "Admin1234!"}
     r_login = requests.post(f"{BASE_USERS}/auth/login", json=login_body)

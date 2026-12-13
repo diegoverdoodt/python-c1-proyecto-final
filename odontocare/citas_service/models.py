@@ -14,6 +14,7 @@ class CitaMedica(db.Model):
     id_usuario_registra = db.Column(db.Integer, nullable=False)
 
     def to_dict(self) -> dict:
+        """Devuelve los campos de la cita y representa su fecha en formato ISO."""
         return {
             "id_cita": self.id_cita,
             "fecha": self.fecha.isoformat(),

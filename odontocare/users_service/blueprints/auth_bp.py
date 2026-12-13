@@ -11,6 +11,7 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 @auth_bp.route("/login", methods=["POST"])
 def login():
+    """Comprueba las credenciales y devuelve un JWT con los datos del usuario."""
     data = request.get_json(silent=True)
     err = validate_payload(data, LOGIN_SCHEMA)
     if err:
@@ -53,6 +54,7 @@ def login():
 
 @auth_bp.route("/logout", methods=["POST"])
 def logout():
+    """Guarda el hash del token Bearer para impedir que vuelva a utilizarse."""
     auth_header = request.headers.get("Authorization", "").strip()
     if auth_header.startswith("Bearer "):
         token = auth_header.split(" ", 1)[1].strip()

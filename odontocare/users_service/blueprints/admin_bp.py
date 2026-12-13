@@ -15,6 +15,7 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
 def _paginate_query(query, serialize_fn):
+    """Valida la página solicitada y devuelve resultados serializados y metadatos."""
     page = request.args.get("page", 1, type=int)
     per_page = request.args.get("per_page", 10, type=int)
     if page < 1 or per_page < 1 or per_page > 100:
@@ -33,6 +34,7 @@ def _paginate_query(query, serialize_fn):
 @admin_bp.route("/usuario", methods=["POST"])
 @token_required(allowed_roles=["admin"])
 def crear_usuario():
+    """Valida y crea un usuario administrativo o de secretaría."""
     data = request.get_json(silent=True)
     err = validate_payload(data, USUARIO_SCHEMA)
     if err:
@@ -69,6 +71,7 @@ def crear_usuario():
 @admin_bp.route("/usuarios/analisis", methods=["GET"])
 @token_required(allowed_roles=["admin"])
 def analizar_usuarios():
+    """Devuelve el análisis normalizado de los nombres de todos los usuarios."""
     usuarios = Usuario.query.order_by(Usuario.id_usuario).all()
     resultado = []
     for u in usuarios:
@@ -86,8 +89,9 @@ def analizar_usuarios():
 
 
 @admin_bp.route("/doctores", methods=["POST"])
-@token_required(allowed_roles=["admin", "secretaria"])
+@token_required(allowed_roles=["admin"])
 def crear_doctor():
+    """Crea una cuenta de usuario médico y su ficha de doctor asociada."""
     data = request.get_json(silent=True)
     err = validate_payload(data, DOCTOR_SCHEMA)
     if err:
@@ -135,6 +139,7 @@ def crear_doctor():
 @admin_bp.route("/doctores", methods=["GET"])
 @token_required(allowed_roles=["admin", "secretaria", "medico", "paciente"])
 def listar_doctores():
+    """Lista doctores con filtros opcionales de especialidad y estado."""
     query = Doctor.query
     especialidad = request.args.get("especialidad")
     estado = request.args.get("estado")
@@ -148,6 +153,7 @@ def listar_doctores():
 @admin_bp.route("/doctores/<int:id_doctor>", methods=["GET"])
 @token_required(allowed_roles=["admin", "secretaria", "medico", "paciente"])
 def obtener_doctor(id_doctor):
+    """Devuelve los datos de un doctor o un error si no existe."""
     doctor = Doctor.query.get(id_doctor)
     if not doctor:
         return jsonify({"error": "Doctor no encontrado"}), 404
@@ -155,8 +161,9 @@ def obtener_doctor(id_doctor):
 
 
 @admin_bp.route("/pacientes", methods=["POST"])
-@token_required(allowed_roles=["admin", "secretaria"])
+@token_required(allowed_roles=["admin"])
 def crear_paciente():
+    """Crea una cuenta de usuario paciente y su ficha asociada."""
     data = request.get_json(silent=True)
     err = validate_payload(data, PACIENTE_SCHEMA)
     if err:
@@ -204,6 +211,7 @@ def crear_paciente():
 @admin_bp.route("/pacientes", methods=["GET"])
 @token_required(allowed_roles=["admin", "secretaria", "medico"])
 def listar_pacientes():
+    """Lista pacientes y permite filtrar los resultados por estado."""
     query = Paciente.query
     estado = request.args.get("estado")
     if estado:
@@ -214,6 +222,7 @@ def listar_pacientes():
 @admin_bp.route("/pacientes/<int:id_paciente>", methods=["GET"])
 @token_required(allowed_roles=["admin", "secretaria", "medico"])
 def obtener_paciente(id_paciente):
+    """Devuelve los datos de un paciente o un error si no existe."""
     paciente = Paciente.query.get(id_paciente)
     if not paciente:
         return jsonify({"error": "Paciente no encontrado"}), 404
@@ -223,6 +232,7 @@ def obtener_paciente(id_paciente):
 @admin_bp.route("/centros", methods=["POST"])
 @token_required(allowed_roles=["admin"])
 def crear_centro():
+    """Valida y registra un nuevo centro médico."""
     data = request.get_json(silent=True)
     err = validate_payload(data, CENTRO_SCHEMA)
     if err:
@@ -245,6 +255,7 @@ def crear_centro():
 @admin_bp.route("/centros", methods=["GET"])
 @token_required(allowed_roles=["admin", "secretaria", "medico", "paciente"])
 def listar_centros():
+    """Lista los centros médicos aplicando la paginación solicitada."""
     return _paginate_query(
         CentroMedico.query.order_by(CentroMedico.id_centro), lambda c: c.to_dict()
     )
@@ -253,6 +264,7 @@ def listar_centros():
 @admin_bp.route("/centros/<int:id_centro>", methods=["GET"])
 @token_required(allowed_roles=["admin", "secretaria", "medico", "paciente"])
 def obtener_centro(id_centro):
+    """Devuelve los datos de un centro médico o un error si no existe."""
     centro = CentroMedico.query.get(id_centro)
     if not centro:
         return jsonify({"error": "Centro medico no encontrado"}), 404

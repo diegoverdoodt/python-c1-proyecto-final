@@ -8,6 +8,7 @@ CITAS_URL = "http://localhost:5002"
 
 
 def _login(username: str, password: str) -> dict:
+    """Inicia sesión en el servicio de usuarios y devuelve cabeceras Bearer."""
     resp = requests.post(
         f"{USERS_URL}/auth/login",
         json={"username": username, "password": password},
@@ -20,6 +21,7 @@ def _login(username: str, password: str) -> dict:
 
 @pytest.fixture(scope="module")
 def admin_headers():
+    """Proporciona las cabeceras autenticadas del administrador de pruebas."""
     return _login("admin_clinica", "Admin1234!")
 
 
@@ -135,11 +137,13 @@ def entorno_prueba(admin_headers):
 
 
 def test_healthchecks():
+    """Comprueba que ambos microservicios responden en sus endpoints de salud."""
     assert requests.get(f"{USERS_URL}/health", timeout=5).status_code == 200
     assert requests.get(f"{CITAS_URL}/health", timeout=5).status_code == 200
 
 
 def test_seguridad_sin_token_y_token_invalido():
+    """Comprueba que las APIs rechazan solicitudes sin token o con token inválido."""
     r_no_token = requests.get(f"{USERS_URL}/admin/doctores", timeout=5)
     assert r_no_token.status_code == 401
 
@@ -152,6 +156,7 @@ def test_seguridad_sin_token_y_token_invalido():
 
 
 def test_normalizacion_nombre_y_apellido(entorno_prueba, admin_headers):
+    """Verifica la normalización de nombres en creación y consulta de usuarios."""
     sec_user = entorno_prueba["sec_data"]["usuario"]
     assert sec_user["nombre"] == "Maria de la Cruz"
     assert sec_user["apellido"] == "Del Valle"
@@ -170,6 +175,7 @@ def test_normalizacion_nombre_y_apellido(entorno_prueba, admin_headers):
 
 
 def test_validacion_jsonschema_centro_sin_telefono(admin_headers):
+    """Comprueba que no se crea un centro sin el teléfono obligatorio."""
     resp = requests.post(
         f"{USERS_URL}/admin/centros",
         headers=admin_headers,
@@ -180,6 +186,7 @@ def test_validacion_jsonschema_centro_sin_telefono(admin_headers):
 
 
 def test_control_de_roles_acceso_denegado(entorno_prueba):
+    """Comprueba que un paciente no puede realizar operaciones administrativas."""
     # Paciente no puede crear centros ni doctores
     r_pac = requests.post(
         f"{USERS_URL}/admin/centros",
@@ -191,6 +198,7 @@ def test_control_de_roles_acceso_denegado(entorno_prueba):
 
 
 def test_paginacion_y_filtros_doctores_y_pacientes(admin_headers):
+    """Verifica los filtros por estado y la paginación de doctores y pacientes."""
     r_docs = requests.get(
         f"{USERS_URL}/admin/doctores",
         params={"estado": "ACTIVO", "page": 1, "per_page": 5},
@@ -213,6 +221,7 @@ def test_paginacion_y_filtros_doctores_y_pacientes(admin_headers):
 
 
 def test_rechaza_cita_con_doctor_o_paciente_inactivo(entorno_prueba, admin_headers):
+    """Verifica el rechazo de reservas con un doctor o paciente inactivo."""
     # Doctor inactivo -> 409
     r_doc_off = requests.post(
         f"{CITAS_URL}/citas",
@@ -245,6 +254,7 @@ def test_rechaza_cita_con_doctor_o_paciente_inactivo(entorno_prueba, admin_heade
 
 
 def test_ciclo_completo_cita_doble_reserva_roles_y_cancelacion(entorno_prueba, admin_headers):
+    """Prueba el ciclo de una cita, sus permisos, conflictos y cancelación."""
     fecha_slot = "2027-02-15T10:30:00"
     payload = {
         "fecha": fecha_slot,

@@ -9,6 +9,7 @@ def ensure_initial_admin(
     nombre: str = "Administrador",
     apellido: str = "Principal",
 ) -> None:
+    """Crea y guarda el administrador inicial únicamente si el username está libre."""
     existing = Usuario.query.filter_by(username=username).first()
     if not existing:
         analisis = analizar_nombre_usuario(nombre, apellido)

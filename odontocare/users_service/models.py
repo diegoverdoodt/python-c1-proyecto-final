@@ -16,12 +16,15 @@ class Usuario(db.Model):
     doctor = db.relationship("Doctor", back_populates="usuario", uselist=False)
 
     def set_password(self, raw_password: str) -> None:
+        """Almacena un hash seguro de la contraseña proporcionada."""
         self.password = hash_password(raw_password)
 
     def check_password(self, raw_password: str) -> bool:
+        """Indica si la contraseña coincide con el hash almacenado."""
         return verify_password(raw_password, self.password)
 
     def to_dict(self) -> dict:
+        """Serializa los datos públicos del usuario en un diccionario."""
         nombre_completo = " ".join(p for p in [self.nombre, self.apellido] if p).strip()
         return {
             "id_usuario": self.id_usuario,
@@ -46,6 +49,7 @@ class Paciente(db.Model):
     usuario = db.relationship("Usuario", back_populates="paciente")
 
     def to_dict(self) -> dict:
+        """Serializa los datos del paciente, incluido su usuario asociado."""
         nombre_completo = " ".join(p for p in [self.nombre, self.apellido] if p).strip()
         return {
             "id_paciente": self.id_paciente,
@@ -72,6 +76,7 @@ class Doctor(db.Model):
     usuario = db.relationship("Usuario", back_populates="doctor")
 
     def to_dict(self) -> dict:
+        """Serializa los datos del doctor, incluido su usuario asociado."""
         nombre_completo = " ".join(p for p in [self.nombre, self.apellido] if p).strip()
         return {
             "id_doctor": self.id_doctor,
@@ -94,6 +99,7 @@ class CentroMedico(db.Model):
     telefono = db.Column(db.String(30), nullable=False, default="")
 
     def to_dict(self) -> dict:
+        """Serializa los datos del centro médico en un diccionario."""
         return {
             "id_centro": self.id_centro,
             "nombre": self.nombre,

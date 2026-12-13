@@ -67,6 +67,7 @@ def _fetch_active_ids(headers: dict):
 
 
 def main():
+    """Lee el CSV, crea sus usuarios y entidades, y agenda las citas de ejemplo."""
     df = pd.read_csv(CSV_PATH, dtype=str).fillna("")
     rows = df.to_dict(orient="records")
 

@@ -5,9 +5,12 @@ from flask import current_app, g, jsonify, request
 
 
 def token_required(allowed_roles=None):
+    """Exige un token válido y, si se indican, limita el acceso a ciertos roles."""
     def decorator(fn):
+        """Envuelve la función de ruta para validar el token recibido."""
         @wraps(fn)
         def wrapper(*args, **kwargs):
+            """Valida el token Bearer y carga sus datos en el contexto de Flask."""
             auth_header = request.headers.get("Authorization", "")
             parts = auth_header.split()
             if len(parts) != 2 or parts[0].lower() != "bearer":

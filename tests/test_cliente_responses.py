@@ -4,6 +4,7 @@ import responses
 
 @responses.activate
 def test_flujo_login_y_creacion_cita_mock():
+    """Comprueba el flujo de login y creación de una cita con respuestas simuladas."""
     responses.add(
         responses.POST,
         "http://localhost:5001/auth/login",

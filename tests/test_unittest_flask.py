@@ -101,6 +101,7 @@ def _load_citas_app():
 
 
 def _make_jwt(id_usuario: int, username: str, rol: str, expired: bool = False) -> str:
+    """Genera un JWT de prueba válido o expirado para el rol indicado."""
     now = dt.datetime.now(dt.UTC)
     exp = now - dt.timedelta(minutes=5) if expired else now + dt.timedelta(hours=2)
     payload = {
@@ -119,6 +120,7 @@ def _make_jwt(id_usuario: int, username: str, rol: str, expired: bool = False) -
 # ==============================================================================
 
 def test_hash_y_verificacion_password():
+    """Comprueba la generación de hashes y la verificación de contraseñas."""
     if USERS_DIR not in sys.path:
         sys.path.insert(0, USERS_DIR)
     from security_hash import hash_password, verify_password
@@ -131,6 +133,7 @@ def test_hash_y_verificacion_password():
 
 
 def test_analizador_nombres_y_particulas():
+    """Comprueba la normalización de nombres y el tratamiento de partículas."""
     if USERS_DIR not in sys.path:
         sys.path.insert(0, USERS_DIR)
     from name_analyzer import analizar_nombre_usuario
@@ -154,6 +157,7 @@ def test_analizador_nombres_y_particulas():
 
 @pytest.fixture()
 def users_client():
+    """Prepara un cliente de pruebas aislado para el servicio de usuarios."""
     app, db = _load_users_app()
     with app.test_client() as client:
         yield client
@@ -163,6 +167,7 @@ def users_client():
 
 
 def _login_admin(users_client) -> dict:
+    """Inicia sesión con el administrador de prueba y devuelve sus cabeceras."""
     resp = users_client.post(
         "/auth/login",
         json={"username": "admin_clinica", "password": "Admin1234!"},
@@ -173,12 +178,14 @@ def _login_admin(users_client) -> dict:
 
 
 def test_users_health(users_client):
+    """Comprueba que el endpoint de salud identifica el servicio de usuarios."""
     r = users_client.get("/health")
     assert r.status_code == 200
     assert r.get_json()["service"] == "users_service"
 
 
 def test_login_exitoso_y_fallido(users_client):
+    """Verifica el login correcto, las credenciales inválidas y el esquema."""
     r_ok = users_client.post("/auth/login", json={"username": "admin_clinica", "password": "Admin1234!"})
     assert r_ok.status_code == 200
     assert "access_token" in r_ok.get_json()
@@ -191,6 +198,7 @@ def test_login_exitoso_y_fallido(users_client):
 
 
 def test_sin_token_y_token_expirado_en_users(users_client):
+    """Comprueba que el servicio rechaza peticiones sin token o con token expirado."""
     assert users_client.get("/admin/doctores").status_code == 401
 
     expired = _make_jwt(1, "admin_clinica", "admin", expired=True)
@@ -199,6 +207,7 @@ def test_sin_token_y_token_expirado_en_users(users_client):
 
 
 def test_crud_y_validaciones_users_service(users_client):
+    """Prueba creación, filtros, validaciones y permisos del servicio de usuarios."""
     headers = _login_admin(users_client)
 
     # Crear secretaria
@@ -324,6 +333,7 @@ def test_crud_y_validaciones_users_service(users_client):
 
 @pytest.fixture()
 def citas_client():
+    """Prepara un cliente de pruebas aislado para el servicio de citas."""
     app, db = _load_citas_app()
     with app.test_client() as client:
         yield client
@@ -333,6 +343,7 @@ def citas_client():
 
 
 def test_citas_health(citas_client):
+    """Comprueba que el endpoint de salud identifica el servicio de citas."""
     r = citas_client.get("/health")
     assert r.status_code == 200
     assert r.get_json()["service"] == "citas_service"
@@ -340,6 +351,7 @@ def test_citas_health(citas_client):
 
 @responses.activate
 def test_agendar_cita_doble_reserva_y_cancelacion(citas_client):
+    """Prueba la reserva, el conflicto de horario y la cancelación de citas."""
     token_admin = _make_jwt(1, "admin_clinica", "admin")
     token_sec = _make_jwt(2, "sec_ana", "secretaria")
     token_doc = _make_jwt(3, "dr_garcia", "medico")
@@ -405,6 +417,7 @@ def test_agendar_cita_doble_reserva_y_cancelacion(citas_client):
 
 @responses.activate
 def test_rechaza_doctor_inactivo_y_paciente_inactivo(citas_client):
+    """Comprueba que no se agenda una cita con un doctor o paciente inactivo."""
     headers_admin = {"Authorization": f"Bearer {_make_jwt(1, 'admin_clinica', 'admin')}"}
 
     # Doctor INACTIVO
@@ -463,6 +476,7 @@ def test_rechaza_doctor_inactivo_y_paciente_inactivo(citas_client):
 
 @responses.activate
 def test_validacion_jsonschema_y_fecha_en_citas(citas_client):
+    """Comprueba el rechazo de citas con datos obligatorios o fechas inválidas."""
     headers_admin = {"Authorization": f"Bearer {_make_jwt(1, 'admin_clinica', 'admin')}"}
 
     # Falta motivo -> 400

@@ -4,6 +4,7 @@ PARTICULAS = {"de", "del", "la", "las", "los", "y", "van", "von", "da", "das", "
 
 
 def normalizar_texto(texto: str) -> str:
+    """Reduce espacios repetidos y capitaliza palabras, salvo partículas internas."""
     limpio = re.sub(r"\s+", " ", (texto or "").strip())
     if not limpio:
         return ""
@@ -18,6 +19,7 @@ def normalizar_texto(texto: str) -> str:
 
 
 def analizar_nombre_usuario(nombre_raw: str | None, apellido_raw: str | None = None) -> dict:
+    """Normaliza nombre y apellido; si falta el apellido, intenta separarlo del nombre."""
     nombre_limpio = normalizar_texto(nombre_raw or "")
     apellido_limpio = normalizar_texto(apellido_raw or "")
 

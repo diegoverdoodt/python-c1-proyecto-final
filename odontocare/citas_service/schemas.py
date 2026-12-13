@@ -14,6 +14,7 @@ CITA_SCHEMA = {
 
 
 def validate_payload(data: dict, schema: dict) -> str | None:
+    """Rechaza cuerpos que no sean objetos JSON y devuelve el primer error del esquema."""
     if not isinstance(data, dict):
         return "El cuerpo de la peticion debe ser un objeto JSON"
     validator = Draft7Validator(schema)
