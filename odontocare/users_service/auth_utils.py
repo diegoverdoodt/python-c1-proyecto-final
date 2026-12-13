@@ -7,7 +7,7 @@ from flask import current_app, g, jsonify, request
 from models import TokenRevocado, Usuario
 
 
-def generate_token(user: Usuario) -> str:
+def generate_token(user: Usuario, extra_claims: dict | None = None) -> str:
     now = datetime.now(UTC)
     payload = {
         "sub": str(user.id_usuario),
@@ -21,6 +21,9 @@ def generate_token(user: Usuario) -> str:
         "iat": now,
         "exp": now + timedelta(hours=current_app.config["JWT_EXP_HOURS"]),
     }
+    if extra_claims:
+        payload.update(extra_claims)
+        
     return jwt.encode(
         payload,
         current_app.config["JWT_SECRET_KEY"],

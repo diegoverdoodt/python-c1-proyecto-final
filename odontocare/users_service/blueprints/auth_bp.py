@@ -43,7 +43,7 @@ def login():
             payload["nombre"] = doctor.nombre
             payload["apellido"] = doctor.apellido
 
-    token = generate_token(user)
+    token = generate_token(user, extra_claims=payload)
     return jsonify({
         "message": "Autenticacion exitosa",
         "access_token": token,

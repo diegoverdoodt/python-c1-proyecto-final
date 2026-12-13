@@ -144,7 +144,9 @@ def listar_citas():
             except ValueError:
                 return jsonify({"error": "Formato de 'fecha' invalido. Use YYYY-MM-DD"}), 400
 
-    elif g.rol == "paciente":
+    elif g.rol == "paciente" and getattr(g, "id_paciente", None):
+        nombre_completo = f"{getattr(g, 'nombre', '')} {getattr(g, 'apellido', '')}".strip()
+        pacientes_map[g.id_paciente] = nombre_completo or getattr(g, "username", "Desconocido")
         id_paciente = getattr(g, "id_paciente", None)
         if not id_paciente:
             return jsonify({"citas": [], "total": 0}), 200
@@ -168,6 +170,7 @@ def listar_citas():
             pass
 
     elif g.rol == "paciente" and getattr(g, "id_paciente", None):
+        nombre_completo = f"{getattr(g, 'nombre', '')} {getattr(g, 'apellido', '')}".strip()
         pacientes_map[g.id_paciente] = getattr(g, "nombre_completo", None) or getattr(g, "username", "Desconocido")
 
     resultado = []
