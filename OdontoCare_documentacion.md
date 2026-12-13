@@ -30,7 +30,7 @@
 | Ver análisis de nombres/apellidos (`GET /admin/usuarios/analisis`) | ✅ | ❌ | ❌ | ❌ |
 | Listar/ver doctores y centros médicos | ✅ | ✅ | ✅ | ✅ |
 | Listar pacientes | ✅ | ✅ | ✅ | ❌ |
-| Ver detalle de un paciente | ✅ | ✅ | ✅ | ❌ |
+| Ver detalle de un paciente | ✅ | ✅ | ✅ | Solo el propio perfil |
 | Agendar cita (`POST /citas`) | ✅ | ✅ | ❌ | ✅ |
 | Listar citas (`GET /citas`) | Todas (con filtros) | Todas (filtro por `fecha`) | Solo sus citas | Solo sus citas |
 | Cancelar cita (`PUT /citas/<id>`) | ✅ | ✅ | ❌ | ❌ |
@@ -140,7 +140,7 @@ pytest -v
 | `GET` | `/admin/doctores/<id>` | Todos | Obtiene el detalle de un doctor por ID. | `200`, `401`, `404` |
 | `POST` | `/admin/pacientes` | `admin` | Crea un usuario `paciente` y su perfil (`estado`: `ACTIVO`/`INACTIVO`). | `201`, `400`, `401`, `403`, `409` |
 | `GET` | `/admin/pacientes` | `admin`, `secretaria`, `medico` | Lista pacientes paginados. Filtros: `?estado=ACTIVO&page=1&per_page=10`. | `200`, `400`, `401`, `403` |
-| `GET` | `/admin/pacientes/<id>` | `admin`, `secretaria`, `medico` | Obtiene el detalle de un paciente por ID. | `200`, `401`, `404` |
+| `GET` | `/admin/pacientes/<id>` | `admin`, `secretaria`, `medico`, `paciente` (solo su propio ID) | Obtiene el detalle de un paciente por ID. | `200`, `401`, `403`, `404` |
 | `POST` | `/admin/centros` | `admin` | Crea un centro médico con `nombre`, `direccion` y `telefono`. | `201`, `400`, `401`, `403` |
 | `GET` | `/admin/centros` | Todos | Lista centros médicos paginados (`?page=1&per_page=10`). | `200`, `400`, `401` |
 | `GET` | `/admin/centros/<id>` | Todos | Obtiene el detalle de un centro médico por ID. | `200`, `401`, `404` |
@@ -191,12 +191,13 @@ pytest -v
    }
    ```
 
-4. En **Scripts** → **Post-response** *(o **Tests** en versiones antiguas)*, pega:
+4. En **Scripts** → **After response**, pega:
 
    ```javascript
    const jsonData = pm.response.json();
-   if (jsonData.access_token) {
-       pm.collectionVariables.set("jwt_token", jsonData.access_token);
+
+   if (pm.response.code === 200 && jsonData.access_token) {
+       pm.environment.set("jwt_token", jsonData.access_token);
    }
    ```
 

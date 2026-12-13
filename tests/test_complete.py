@@ -187,6 +187,20 @@ def test_validacion_jsonschema_centro_sin_telefono(admin_headers):
 
 def test_control_de_roles_acceso_denegado(entorno_prueba):
     """Comprueba que un paciente no puede realizar operaciones administrativas."""
+    own_profile = requests.get(
+        f"{USERS_URL}/admin/pacientes/{entorno_prueba['pac_ok']['id_paciente']}",
+        headers=entorno_prueba["pac_headers"],
+        timeout=5,
+    )
+    assert own_profile.status_code == 200
+
+    other_profile = requests.get(
+        f"{USERS_URL}/admin/pacientes/{entorno_prueba['pac_off']['id_paciente']}",
+        headers=entorno_prueba["pac_headers"],
+        timeout=5,
+    )
+    assert other_profile.status_code == 403
+
     # Paciente no puede crear centros ni doctores
     r_pac = requests.post(
         f"{USERS_URL}/admin/centros",

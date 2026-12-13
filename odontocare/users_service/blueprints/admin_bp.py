@@ -1,6 +1,6 @@
 from auth_utils import token_required
 from extensions import db
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, g, jsonify, request
 from models import CentroMedico, Doctor, Paciente, Usuario
 from name_analyzer import analizar_nombre_usuario
 from schemas import (
@@ -220,9 +220,15 @@ def listar_pacientes():
 
 
 @admin_bp.route("/pacientes/<int:id_paciente>", methods=["GET"])
-@token_required(allowed_roles=["admin", "secretaria", "medico"])
+@token_required(allowed_roles=["admin", "secretaria", "medico", "paciente"])
 def obtener_paciente(id_paciente):
-    """Devuelve los datos de un paciente o un error si no existe."""
+    """Devuelve el perfil solicitado y limita a cada paciente al suyo propio."""
+    if (
+        g.current_user.get("rol") == "paciente"
+        and g.current_user.get("id_paciente") != id_paciente
+    ):
+        return jsonify({"error": "Solo puede consultar su propio perfil"}), 403
+
     paciente = Paciente.query.get(id_paciente)
     if not paciente:
         return jsonify({"error": "Paciente no encontrado"}), 404
