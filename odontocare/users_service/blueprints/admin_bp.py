@@ -86,7 +86,7 @@ def analizar_usuarios():
 
 
 @admin_bp.route("/doctores", methods=["POST"])
-@token_required(allowed_roles=["admin"])
+@token_required(allowed_roles=["admin", "secretaria"])
 def crear_doctor():
     data = request.get_json(silent=True)
     err = validate_payload(data, DOCTOR_SCHEMA)
@@ -155,7 +155,7 @@ def obtener_doctor(id_doctor):
 
 
 @admin_bp.route("/pacientes", methods=["POST"])
-@token_required(allowed_roles=["admin"])
+@token_required(allowed_roles=["admin", "secretaria"])
 def crear_paciente():
     data = request.get_json(silent=True)
     err = validate_payload(data, PACIENTE_SCHEMA)
@@ -212,7 +212,7 @@ def listar_pacientes():
 
 
 @admin_bp.route("/pacientes/<int:id_paciente>", methods=["GET"])
-@token_required(allowed_roles=["admin", "secretaria", "medico", "paciente"])
+@token_required(allowed_roles=["admin", "secretaria", "medico"])
 def obtener_paciente(id_paciente):
     paciente = Paciente.query.get(id_paciente)
     if not paciente:

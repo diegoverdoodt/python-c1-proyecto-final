@@ -27,8 +27,8 @@
 | Ver análisis de nombres/apellidos (`GET /admin/usuarios/analisis`) | ✅ | ❌ | ❌ | ❌ |
 | Listar/ver doctores y centros médicos | ✅ | ✅ | ✅ | ✅ |
 | Listar pacientes | ✅ | ✅ | ✅ | ❌ |
-| Ver detalle de un paciente | ✅ | ✅ | ✅ | ✅ |
-| Agendar cita (`POST /citas`) | ✅ | ❌ | ❌ | ✅ |
+| Ver detalle de un paciente | ✅ | ✅ | ✅ | ❌ |
+| Agendar cita (`POST /citas`) | ✅ | ✅ | ❌ | ✅ |
 | Listar citas (`GET /citas`) | Todas (con filtros) | Todas (filtro por `fecha`) | Solo sus citas | Solo sus citas |
 | Cancelar cita (`PUT /citas/<id>`) | ✅ | ✅ | ❌ | ❌ |
 
@@ -49,14 +49,15 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/health` | Público | Comprueba el estado del servicio. | `200` |
 | `POST` | `/auth/login` | Público | Inicia sesión y devuelve el `access_token` JWT. | `200`, `400`, `401` |
+| `POST` | `/auth/logout` | Público | Cierra sesión y revoca el `access_token` JWT. | `200` |
 | `POST` | `/admin/usuario` | `admin` | Crea un usuario `admin` o `secretaria`. | `201`, `400`, `401`, `403`, `409` |
 | `GET` | `/admin/usuarios/analisis` | `admin` | Devuelve nombre, apellido, nombre completo e iniciales de todos los usuarios. | `200`, `401`, `403` |
-| `POST` | `/admin/doctores` | `admin` | Crea un usuario `medico` y su perfil de doctor (`estado`: `ACTIVO`/`INACTIVO`). | `201`, `400`, `401`, `403`, `409` |
+| `POST` | `/admin/doctores` | `admin`, `secretaria` | Crea un usuario `medico` y su perfil de doctor (`estado`: `ACTIVO`/`INACTIVO`). | `201`, `400`, `401`, `403`, `409` |
 | `GET` | `/admin/doctores` | Todos | Lista doctores paginados. Filtros: `?especialidad=...&estado=ACTIVO&page=1&per_page=10`. | `200`, `400`, `401` |
 | `GET` | `/admin/doctores/<id>` | Todos | Obtiene el detalle de un doctor por ID. | `200`, `401`, `404` |
 | `POST` | `/admin/pacientes` | `admin` | Crea un usuario `paciente` y su perfil (`estado`: `ACTIVO`/`INACTIVO`). | `201`, `400`, `401`, `403`, `409` |
 | `GET` | `/admin/pacientes` | `admin`, `secretaria`, `medico` | Lista pacientes paginados. Filtros: `?estado=ACTIVO&page=1&per_page=10`. | `200`, `400`, `401`, `403` |
-| `GET` | `/admin/pacientes/<id>` | Todos | Obtiene el detalle de un paciente por ID. | `200`, `401`, `404` |
+| `GET` | `/admin/pacientes/<id>` | `admin`, `secretaria`, `medico` | Obtiene el detalle de un paciente por ID. | `200`, `401`, `404` |
 | `POST` | `/admin/centros` | `admin` | Crea un centro médico con `nombre`, `direccion` y `telefono`. | `201`, `400`, `401`, `403` |
 | `GET` | `/admin/centros` | Todos | Lista centros médicos paginados (`?page=1&per_page=10`). | `200`, `400`, `401` |
 | `GET` | `/admin/centros/<id>` | Todos | Obtiene el detalle de un centro médico por ID. | `200`, `401`, `404` |

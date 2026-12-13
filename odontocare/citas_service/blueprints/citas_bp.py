@@ -22,7 +22,7 @@ def _parse_fecha(fecha_str: str):
 
 
 @citas_bp.route("", methods=["POST"])
-@token_required(allowed_roles=["admin", "paciente", "cliente"])
+@token_required(allowed_roles=["admin", "secretaria", "paciente"])
 def agendar_cita():
     data = request.get_json(silent=True)
     err = validate_payload(data, CITA_SCHEMA)
@@ -96,14 +96,18 @@ def agendar_cita():
 @token_required(allowed_roles=["admin", "medico", "secretaria", "paciente"])
 def listar_citas():
     query = CitaMedica.query
-    client = build_users_client(g.raw_token)
-
+    
     if g.rol == "medico":
-        doctores = client.list_doctores()
-        doc_match = next((d for d in doctores if d.get("id_usuario") == g.user_id), None)
-        if not doc_match:
+        id_doctor = getattr(g, "id_doctor", None)
+        if not id_doctor:
+            client = build_users_client(g.raw_token)
+            doctors = client.list_doctores()
+            doc_match = next((d for d in doctors if d.get("id_usuario") == g.user_id), None)
+            id_doctor = doc_match["id_doctor"] if doc_match else None
+
+        if not id_doctor:
             return jsonify({"citas": [], "total": 0}), 200
-        query = query.filter(CitaMedica.id_doctor == doc_match["id_doctor"])
+        query = query.filter(CitaMedica.id_doctor == id_doctor)
 
     elif g.rol == "secretaria":
         fecha_param = request.args.get("fecha")
@@ -141,15 +145,40 @@ def listar_citas():
                 return jsonify({"error": "Formato de 'fecha' invalido. Use YYYY-MM-DD"}), 400
 
     elif g.rol == "paciente":
-        pacientes = client.list_pacientes()
-        pac_match = next((p for p in pacientes if p.get("id_usuario") == g.user_id), None)
-        if not pac_match:
+        id_paciente = getattr(g, "id_paciente", None)
+        if not id_paciente:
             return jsonify({"citas": [], "total": 0}), 200
-        query = query.filter(CitaMedica.id_paciente == pac_match["id_paciente"])
+        query = query.filter(CitaMedica.id_paciente == id_paciente)
 
     citas = query.order_by(CitaMedica.fecha).all()
+
+    client = build_users_client(g.raw_token)
+    doctores_map = {}
+    pacientes_map = {}
+
+    try:
+        doctores_map = {d["id_doctor"]: f'{d.get("nombre", "Desconocido")} {d.get("apellido", "Desconocido")}'.strip() for d in client.list_doctores()}
+    except Exception:
+        pass
+
+    if g.rol in ("admin", "secretaria", "medico"):
+        try:
+            pacientes_map = {p["id_paciente"]: f'{p.get("nombre", "Desconocido")} {p.get("apellido", "Desconocido")}'.strip() for p in client.list_pacientes()}
+        except Exception:
+            pass
+
+    elif g.rol == "paciente" and getattr(g, "id_paciente", None):
+        pacientes_map[g.id_paciente] = getattr(g, "nombre_completo", None) or getattr(g, "username", "Desconocido")
+
+    resultado = []
+    for cita in citas:
+        cita_dict = cita.to_dict()
+        cita_dict["nombre_doctor"] = doctores_map.get(cita.id_doctor, "Desconocido")
+        cita_dict["nombre_paciente"] = pacientes_map.get(cita.id_paciente, "Desconocido")
+        resultado.append(cita_dict)
+
     return jsonify({
-        "citas": [c.to_dict() for c in citas],
+        "citas": resultado,
         "total": len(citas),
     }), 200
 

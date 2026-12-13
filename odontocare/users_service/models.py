@@ -100,3 +100,10 @@ class CentroMedico(db.Model):
             "direccion": self.direccion,
             "telefono": self.telefono,
         }
+
+class TokenRevocado(db.Model):
+    __tablename__ = "tokens_revocados"
+
+    id = db.Column(db.Integer, primary_key=True)
+    token_hash = db.Column(db.String(64), nullable=False, unique=True, index=True)
+    revocado_en = db.Column(db.DateTime, default=db.func.now(), nullable=False)

@@ -41,6 +41,10 @@ def token_required(allowed_roles=None):
             g.username = payload.get("username")
             g.rol = rol
             g.raw_token = raw_token
+            g.id_paciente = payload.get("id_paciente")
+            g.id_doctor = payload.get("id_doctor")
+            g.nombre = payload.get("nombre")
+            g.apellido = payload.get("apellido")
             return fn(*args, **kwargs)
 
         return wrapper
